@@ -14,7 +14,7 @@ DbLeaderElect need a very simple table in the database which it uses a global lo
 mechanism. You can create this table using Liquibase or manually.
 
 It doesn't matter what the name of this table is or exactly in which schema it lives.
-However, if you application is already using the database for persistence then it would 
+However, if your application is already using the database for persistence then it would 
 be natural to locate it along side the application's other tables.
 
 
@@ -23,8 +23,9 @@ be natural to locate it along side the application's other tables.
 == Create table manually
 
 === PostgreSQL
-[source,sql]
+[source,text]
 ----
+-- Name of table can be anything but columns must be exactly as below.
 CREATE TABLE db_leader_elect 
  (
      pkey_id               integer        NOT NULL,
@@ -32,10 +33,12 @@ CREATE TABLE db_leader_elect
      last_seen_timestamp   bigint         NOT NULL
   );
 
+-- Table must have Primary Key as below.
+-- Name of PK constraint is not important.
 ALTER TABLE db_leader_elect
     ADD CONSTRAINT pk_db_leader_elect PRIMARY KEY (pkey_id);
 
-INSERT INTO db_leader_elect   VALUES (1, '//noleader//', 0);
+INSERT INTO db_leader_elect VALUES (1, '//noleader//', 0);
 ----
 
 
