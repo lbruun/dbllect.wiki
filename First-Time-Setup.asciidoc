@@ -17,6 +17,7 @@ It doesn't matter what the name of this table is or exactly in which schema it l
 However, if your application is already using the database for persistence then it would 
 be natural to locate it along side the application's other tables.
 
+The table will always have exactly 1 (one) row. It will never grow nor shrink.
 
 == Create table using Liquibase
 
@@ -38,8 +39,36 @@ CREATE TABLE db_leader_elect
 ALTER TABLE db_leader_elect
     ADD CONSTRAINT pk_db_leader_elect PRIMARY KEY (pkey_id);
 
+-- Load with initial value. Without this initial value there
+-- wouldn't be anything for DbLeaderElect to lock upon.
 INSERT INTO db_leader_elect VALUES (1, '//noleader//', 0);
 ----
+
+
+
+=== Implementation details
+
+This section you don't have to read. It contains an explanation of
+why the table looks the way it does.
+
+- When DbLeaderElect operates it assumes the table has exactly one row,
+  no more, no less. Technically the database will create a lock on the
+  row in the table, not a full table lock. So we need at least one row
+  in the table otherwise the database has nothing to lock upon. In short
+  we cannot use the absence of the row to indicate that no leader exist:
+  We always need a row.
+
+- DbLeaderElect stores timestamps as milliseconds from UTC epoch in
+  the `last_seen_timestamp` column. It is a deliberate choice not to use
+  SQL datatype such as TIMESTAMP for this purpose.
+
+- As the table only ever has one row there's seemingly no need for a primary key 
+  contraint. However, the locking mechanism in the database works best
+  if one exist. For MySQL in particular it seems to be mandatory for the 
+  locking mechanism to work at all.
+  
+  
+
 
 
 Companion to https://docs.spring.io/spring-boot/docs/current/reference/html/howto.html#howto-execute-liquibase-database-migrations-on-startup[Spring Boot Liquibase module]
