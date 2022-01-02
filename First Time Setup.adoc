@@ -18,11 +18,11 @@ However, if you application is already using the database for persistence then i
 be natural to locate it along side the application's other tables.
 
 
-## Create table using Liquibase
+== Create table using Liquibase
 
-## Create table manually
+== Create table manually
 
-### PostgreSQL
+=== PostgreSQL
 [source,sql]
 ----
 CREATE TABLE db_leader_elect 
